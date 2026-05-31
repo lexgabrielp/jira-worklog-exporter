@@ -1,13 +1,57 @@
 # Jira Worklog Exporter
 
-Export Jira worklogs into a timesheet-friendly CSV with:
+Automate Jira timesheet reporting by exporting worklogs into CSV files grouped by date, ticket, and hours logged.
+
+## Features
+
+* Export worklogs for a specific date
+* Export worklogs for a date range
+* Filter by Jira user
+* Generate timesheet-friendly CSV reports
+* Supports Jira Cloud
+* Available as a standalone Windows executable
+
+## Example Output
 
 ```csv
 date,ticket_link,hours_logged
 Jan-01-2000,https://your-company.atlassian.net/browse/ABC-123,2.5
 ```
 
-## Setup
+---
+
+## Quick Start (Windows EXE)
+
+1. Download the latest release from the Releases page.
+2. Extract the ZIP file.
+3. Copy `.env.example` to `.env`.
+4. Update your Jira credentials:
+
+```env
+JIRA_URL=https://your-company.atlassian.net
+JIRA_EMAIL=you@example.com
+JIRA_API_TOKEN=your_api_token
+```
+
+5. Open Command Prompt or PowerShell in the application folder.
+
+Export one day:
+
+```cmd
+jira_worklogs.exe --date 2026-06-01 --user you@example.com
+```
+
+Export a date range:
+
+```cmd
+jira_worklogs.exe --from 2026-06-01 --to 2026-06-15 --user you@example.com
+```
+
+Generated CSV files are automatically saved to the `exports` folder.
+
+---
+
+## Development Setup
 
 ```bash
 python -m venv .venv
@@ -26,7 +70,9 @@ JIRA_API_TOKEN=your_api_token
 
 Create an Atlassian API token from your Atlassian account security settings.
 
-## Usage
+---
+
+## Usage (Python)
 
 Export one day:
 
@@ -40,47 +86,70 @@ Export a date range:
 python jira_worklogs.py --from 2026-06-01 --to 2026-06-15 --user you@example.com
 ```
 
-Choose output filename:
+Specify an output filename:
 
 ```bash
 python jira_worklogs.py --date 2026-06-01 --user you@example.com --out june-01.csv
 ```
 
-Include extra columns for checking/debugging:
+Include additional columns for auditing/debugging:
 
 ```bash
 python jira_worklogs.py --date 2026-06-01 --user you@example.com --full
 ```
 
-## User matching notes
+---
 
-Jira Cloud may hide user email addresses depending on privacy settings. For exporting other people’s logs, the most reliable input is their Jira `accountId`:
+## User Matching Notes
+
+Jira Cloud may hide email addresses depending on privacy settings and permissions.
+
+For exporting another user's worklogs, the most reliable identifier is the Jira `accountId`:
 
 ```bash
 python jira_worklogs.py --date 2026-06-01 --user 712020:abc123-example-account-id
 ```
 
-Display name or email may work if your Jira instance exposes them.
+Display names and email addresses may work if your Jira instance exposes them.
 
-## Output columns
+---
 
-Default CSV:
+## Output Columns
 
-- `date`
-- `ticket_link`
-- `hours_logged`
+### Default CSV
 
-With `--full`:
+* `date`
+* `ticket_link`
+* `hours_logged`
 
-- `date`
-- `ticket_link`
-- `hours_logged`
-- `ticket_key`
-- `ticket_summary`
-- `author_display_name`
-- `author_account_id`
-- `author_email`
+### With `--full`
 
-## How it works
+* `date`
+* `ticket_link`
+* `hours_logged`
+* `ticket_key`
+* `ticket_summary`
+* `author_display_name`
+* `author_account_id`
+* `author_email`
 
-The script searches issues using JQL filters for `worklogDate` and optionally `worklogAuthor`, then fetches each issue’s worklogs and filters them again locally by date and author. This second filter avoids false matches when an issue has multiple people logging work across multiple dates.
+---
+
+## How It Works
+
+The exporter uses Jira's REST API to:
+
+1. Search for issues containing worklogs within the requested date range.
+2. Retrieve worklog entries for matching issues.
+3. Filter results by date and user.
+4. Generate a CSV report suitable for timesheet submission.
+
+This secondary filtering step ensures accurate results when multiple users log time against the same Jira issue.
+
+---
+
+## Author
+
+Lex Gabriel Pineda
+
+GitHub: https://github.com/lexgabrielp
